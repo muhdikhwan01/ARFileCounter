@@ -68,10 +68,30 @@ public sealed class IPaymentTransactionService
 
             if (!match.Success)
             {
+                var noRecordsFound =
+                    bodyText.Contains(
+                        "Tiada rekod dijumpai",
+                        StringComparison.OrdinalIgnoreCase) ||
+                    bodyText.Contains(
+                        "Tiada data tersedia dalam jadual",
+                        StringComparison.OrdinalIgnoreCase) ||
+                    bodyText.Contains(
+                        "No matching records found",
+                        StringComparison.OrdinalIgnoreCase) ||
+                    bodyText.Contains(
+                        "No data available in table",
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (noRecordsFound)
+                {
+                    results.Add((date, 0));
+                    continue;
+                }
+
                 throw new InvalidOperationException(
                     $"Could not extract iPayment record count " +
                     $"for {dateValue}. " +
-                    "Expected DataTable summary was not found.");
+                    "Expected DataTable summary or empty-result message was not found.");
             }
 
             var countText = match.Groups[1].Value

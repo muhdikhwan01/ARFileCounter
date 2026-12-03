@@ -238,7 +238,7 @@ public partial class MainWindow : Window
     }
 
     private async void TestIPaymentButton_Click(
-    object sender, RoutedEventArgs e)
+        object sender, RoutedEventArgs e)
     {
         try
         {
@@ -257,14 +257,13 @@ public partial class MainWindow : Window
             var startDate = StartDatePicker.SelectedDate.Value.Date;
             var endDate = EndDatePicker.SelectedDate.Value.Date;
 
-            if (startDate != endDate)
+            if (startDate > endDate)
             {
                 MessageBox.Show(
-                    "For this initial test, please select the same date " +
-                    "for both From Date and To Date.",
-                    "Single-Day Test Required",
+                    "From Date cannot be later than To Date.",
+                    "Invalid Date Range",
                     MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    MessageBoxImage.Warning);
 
                 return;
             }
@@ -288,8 +287,10 @@ public partial class MainWindow : Window
 
             AddLog("----------------------------------------");
             AddLog("Starting iPayment transaction search.");
-            AddLog("Process ID: AR704");
-            AddLog($"Search date: {startDate:dd/MM/yyyy}");
+            AddLog("Process ID: AR704 | Agency ID: 900015");
+            AddLog(
+                $"Date range: {startDate:dd/MM/yyyy} - " +
+                $"{endDate:dd/MM/yyyy}");
 
             var results =
                 await _ipaymentTransactionService.SearchDateRangeAsync(
@@ -297,18 +298,33 @@ public partial class MainWindow : Window
                     startDate,
                     endDate);
 
+            var outputLines = new List<string>
+        {
+            "iPayment Transaction Search Results",
+            "Process ID: AR704",
+            "Agency ID: 900015",
+            $"Date range: {startDate:dd/MM/yyyy} - {endDate:dd/MM/yyyy}",
+            ""
+        };
+
             foreach (var result in results)
             {
-                AddLog(
+                var resultLine =
                     $"iPayment | {result.Date:dd/MM/yyyy} | " +
-                    $"{result.Count:N0} record(s)");
+                    $"{result.Count:N0} record(s)";
+
+                AddLog(resultLine);
+                outputLines.Add(resultLine);
             }
 
             AddLog("iPayment search completed.");
 
+            Clipboard.SetText(string.Join(Environment.NewLine, outputLines));
+
+            AddLog("iPayment results copied to clipboard.");
+
             StatusText.Text =
                 "iPayment search completed successfully.";
-
         }
         catch (Exception ex)
         {
@@ -329,6 +345,7 @@ public partial class MainWindow : Window
                 _edgeBrowser.IPaymentPage is { IsClosed: false };
         }
     }
+
     private async void CloseBrowserButton_Click(
         object sender, RoutedEventArgs e)
     {
