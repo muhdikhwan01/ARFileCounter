@@ -143,7 +143,7 @@ public sealed class IConnectTransactionService
             await searchButton.ClickAsync();
 
             // Allow iConnect to finish processing.
-            await page.WaitForTimeoutAsync(10000);
+            await page.WaitForTimeoutAsync(20000); //20 seconds
 
             // Read the result summary from the main frame.
             var bodyText = await mainFrame.Locator("body")
