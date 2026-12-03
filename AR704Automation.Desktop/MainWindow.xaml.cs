@@ -9,6 +9,7 @@ public partial class MainWindow : Window
     private readonly EdgeBrowserService _edgeBrowser = new();
     private readonly BrowserPageInspector _pageInspector = new();
     private readonly IConnectTransactionService _transactionService = new();
+    private readonly IPaymentTransactionService _ipaymentTransactionService = new();
 
     public MainWindow()
     {
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
             OpenIConnectButton.IsEnabled = true;
             CloseBrowserButton.IsEnabled = true;
             InspectPagesButton.IsEnabled = true;
+            TestIPaymentButton.IsEnabled = true;
         }
         catch (Exception ex)
         {
@@ -235,6 +237,98 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void TestIPaymentButton_Click(
+    object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (StartDatePicker.SelectedDate == null ||
+                EndDatePicker.SelectedDate == null)
+            {
+                MessageBox.Show(
+                    "Please select both From Date and To Date.",
+                    "Missing Date",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            var startDate = StartDatePicker.SelectedDate.Value.Date;
+            var endDate = EndDatePicker.SelectedDate.Value.Date;
+
+            if (startDate != endDate)
+            {
+                MessageBox.Show(
+                    "For this initial test, please select the same date " +
+                    "for both From Date and To Date.",
+                    "Single-Day Test Required",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            var ipayment = _edgeBrowser.IPaymentPage;
+
+            if (ipayment == null || ipayment.IsClosed)
+            {
+                MessageBox.Show(
+                    "Please open iPayment before searching.",
+                    "iPayment Not Available",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            TestIPaymentButton.IsEnabled = false;
+
+            StatusText.Text = "Searching iPayment transactions...";
+
+            AddLog("----------------------------------------");
+            AddLog("Starting iPayment transaction search.");
+            AddLog("Process ID: AR704");
+            AddLog($"Search date: {startDate:dd/MM/yyyy}");
+
+            var results =
+                await _ipaymentTransactionService.SearchDateRangeAsync(
+                    ipayment,
+                    startDate,
+                    endDate);
+
+            foreach (var result in results)
+            {
+                AddLog(
+                    $"iPayment | {result.Date:dd/MM/yyyy} | " +
+                    $"{result.Count:N0} record(s)");
+            }
+
+            AddLog("iPayment search completed.");
+
+            StatusText.Text =
+                "iPayment search completed successfully.";
+
+        }
+        catch (Exception ex)
+        {
+            AddLog($"ERROR searching iPayment: {ex.Message}");
+
+            StatusText.Text =
+                "iPayment search failed. Check the execution log.";
+
+            MessageBox.Show(
+                ex.Message,
+                "iPayment Search Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            TestIPaymentButton.IsEnabled =
+                _edgeBrowser.IPaymentPage is { IsClosed: false };
+        }
+    }
     private async void CloseBrowserButton_Click(
         object sender, RoutedEventArgs e)
     {
@@ -249,6 +343,7 @@ public partial class MainWindow : Window
         InspectPagesButton.IsEnabled = false;
         SearchTransactionsButton.IsEnabled = false;
         OpenIPaymentButton.IsEnabled = true;
+        TestIPaymentButton.IsEnabled = false;
     }
 
     private async Task NavigateToTransactionListingAsync()

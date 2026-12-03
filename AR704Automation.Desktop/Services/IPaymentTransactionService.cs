@@ -1,0 +1,95 @@
+﻿
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace AR704Automation.Desktop.Services;
+
+public sealed class IPaymentTransactionService
+{
+    private const string IntegrationUrl =
+        "https://internal-ipayment.anm.gov.my/app/integration-execution?process-code=AR704";
+
+    public async Task<IReadOnlyList<(DateTime Date, int Count)>>
+        SearchDateRangeAsync(
+            IPage page,
+            DateTime startDate,
+            DateTime endDate)
+    {
+        if (page.IsClosed)
+            throw new InvalidOperationException(
+                "iPayment browser page is closed.");
+
+        if (startDate.Date > endDate.Date)
+            throw new ArgumentException(
+                "Start date cannot be later than end date.");
+
+        // Navigate to Integration page with AR704 filter.
+        await page.GotoAsync(IntegrationUrl);
+
+        var dateInput = page.Locator(
+            "input[name='searches[]']").First;
+
+        await dateInput.WaitForAsync(
+            new LocatorWaitForOptions
+            {
+                State = WaitForSelectorState.Visible,
+                Timeout = 15000
+            });
+
+        var results = new List<(DateTime Date, int Count)>();
+
+        // Search one day at a time, including both dates.
+        for (var date = startDate.Date;
+             date <= endDate.Date;
+             date = date.AddDays(1))
+        {
+            var dateValue = date.ToString(
+                "dd/MM/yyyy",
+                CultureInfo.InvariantCulture);
+
+            // Apply daily date filter.
+            await dateInput.FillAsync(dateValue);
+
+            // Trigger DataTable column search.
+            await dateInput.PressAsync("Enter");
+
+            // Allow the DataTable search result to update.
+            await page.WaitForTimeoutAsync(2000);
+
+            var bodyText = await page.Locator("body")
+                .InnerTextAsync();
+
+            // Extract total record count from DataTable summary.
+            var match = Regex.Match(
+                bodyText,
+                @"Memaparkan\s+[\d,]+\s+hingga\s+[\d,]+\s+daripada\s+([\d,]+)\s+rekod",
+                RegexOptions.IgnoreCase);
+
+            if (!match.Success)
+            {
+                throw new InvalidOperationException(
+                    $"Could not extract iPayment record count " +
+                    $"for {dateValue}. " +
+                    "Expected DataTable summary was not found.");
+            }
+
+            var countText = match.Groups[1].Value
+                .Replace(",", "");
+
+            if (!int.TryParse(
+                    countText,
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out var count))
+            {
+                throw new InvalidOperationException(
+                    $"Invalid iPayment record count: {countText}");
+            }
+
+            results.Add((date, count));
+        }
+
+        return results;
+    }
+}
