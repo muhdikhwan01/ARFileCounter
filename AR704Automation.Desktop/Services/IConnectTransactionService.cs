@@ -1,131 +1,184 @@
-﻿using System.Text.RegularExpressions;
-using System.Globalization;
+﻿using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace AR704Automation.Desktop.Services;
 
 public sealed class IConnectTransactionService
 {
+    private const string AgencyId = "900015";
+    private const string ProcessId = "AR704";
+
     public async Task<string> SearchTransactionsAsync(
         IPage page,
         DateTime startDate,
         DateTime endDate)
     {
         if (page.IsClosed)
+        {
             throw new InvalidOperationException(
                 "iConnect browser page is closed.");
+        }
+
+        if (startDate.Date > endDate.Date)
+        {
+            throw new ArgumentException(
+                "Start date cannot be later than end date.");
+        }
 
         var mainFrame = page.Frame("main");
 
         if (mainFrame == null)
-            throw new InvalidOperationException(
-                "iConnect main frame was not found.");
-
-        // Wait until Transaction Listing is ready.
-        await mainFrame.Locator(
-            "input[name='iAgencyID']").WaitForAsync();
-
-        // Agency ID.
-        await mainFrame.Locator(
-            "input[name='iAgencyID']").FillAsync("900015");
-
-        // Process ID.
-        await mainFrame.Locator(
-            "input[name='iProcessID']").FillAsync("AR704");
-
-        // Set all filters to ALL.
-        await mainFrame.Locator(
-            "select[name='iType']").SelectOptionAsync("");
-
-        await mainFrame.Locator(
-            "select[name='iDirection']").SelectOptionAsync("");
-
-        await mainFrame.Locator(
-            "select[name='status']").SelectOptionAsync("");
-
-        // Prepare date values.
-        var fromDate = startDate.ToString(
-            "yyyy-MM-dd 00:00:00",
-            CultureInfo.InvariantCulture);
-
-        var toDate = endDate.ToString(
-            "yyyy-MM-dd 23:59:59",
-            CultureInfo.InvariantCulture);
-
-        // Set readonly date fields using JavaScript.
-        await mainFrame.Locator(
-            "input[name='fromDate']").EvaluateAsync(
-            @"(element, value) => {
-                element.value = value;
-                element.dispatchEvent(
-                    new Event('input', { bubbles: true })
-                );
-                element.dispatchEvent(
-                    new Event('change', { bubbles: true })
-                );
-            }",
-            fromDate);
-
-        await mainFrame.Locator(
-            "input[name='toDate']").EvaluateAsync(
-            @"(element, value) => {
-                element.value = value;
-                element.dispatchEvent(
-                    new Event('input', { bubbles: true })
-                );
-                element.dispatchEvent(
-                    new Event('change', { bubbles: true })
-                );
-            }",
-            toDate);
-
-        // Verify date values before searching.
-        var actualFromDate = await mainFrame.Locator(
-            "input[name='fromDate']").InputValueAsync();
-
-        var actualToDate = await mainFrame.Locator(
-            "input[name='toDate']").InputValueAsync();
-
-        if (actualFromDate != fromDate ||
-            actualToDate != toDate)
         {
             throw new InvalidOperationException(
-                $"Date verification failed. " +
-                $"From: {actualFromDate}, To: {actualToDate}");
+                "iConnect main frame was not found.");
         }
 
-        // Execute search.
-        await mainFrame.Locator("input[name='search']").ClickAsync();
-
-        // Wait for iConnect to finish processing the search.
-        await page.WaitForTimeoutAsync(10000);
-
-        // Read the result summary.
-        var resultSummary = mainFrame.Locator(
-            "text=/Total:\\s*[0-9,]+\\s*record\\(s\\)/");
-
-        await resultSummary.WaitForAsync(
+        await mainFrame.Locator(
+            "input[name='iAgencyID']").WaitForAsync(
             new LocatorWaitForOptions
             {
                 State = WaitForSelectorState.Visible,
-                Timeout = 30000
+                Timeout = 15000
             });
 
-        return await resultSummary.InnerTextAsync();
-    }
+        var agencyInput = mainFrame.Locator(
+            "input[name='iAgencyID']");
 
-    public int ExtractRecordCount(string resultText)
-    {
-        var match = Regex.Match(
-            resultText,
-            @"Total:\s*([\d,]+)\s*record\(s\)");
+        var processInput = mainFrame.Locator(
+            "input[name='iProcessID']");
 
-        if (!match.Success)
-            throw new InvalidOperationException(
-                $"Unable to read iConnect record count: {resultText}");
+        var typeSelect = mainFrame.Locator(
+            "select[name='iType']");
 
-        return int.Parse(
-            match.Groups[1].Value.Replace(",", ""),
-            CultureInfo.InvariantCulture);
+        var directionSelect = mainFrame.Locator(
+            "select[name='iDirection']");
+
+        var statusSelect = mainFrame.Locator(
+            "select[name='status']");
+
+        var fromDateInput = mainFrame.Locator(
+            "input[name='fromDate']");
+
+        var toDateInput = mainFrame.Locator(
+            "input[name='toDate']");
+
+        var searchButton = mainFrame.Locator(
+            "input[name='search']");
+
+        // Set fixed search criteria.
+        await agencyInput.FillAsync(AgencyId);
+        await processInput.FillAsync(ProcessId);
+
+        // Set all filters to ALL.
+        await typeSelect.SelectOptionAsync("");
+        await directionSelect.SelectOptionAsync("");
+        await statusSelect.SelectOptionAsync("");
+
+        var results = new StringBuilder();
+
+        results.AppendLine("iConnect Transaction Search Results");
+        results.AppendLine();
+        results.AppendLine($"Process ID: {ProcessId}");
+        results.AppendLine($"Agency ID: {AgencyId}");
+        results.AppendLine(
+            $"Date range: {startDate:dd-MM-yyyy} - {endDate:dd-MM-yyyy}");
+        results.AppendLine();
+
+        // Search each calendar date separately, inclusively.
+        for (var date = startDate.Date;
+             date <= endDate.Date;
+             date = date.AddDays(1))
+        {
+            var fromDate = date.ToString(
+                "yyyy-MM-dd 00:00:00",
+                CultureInfo.InvariantCulture);
+
+            var toDate = date.ToString(
+                "yyyy-MM-dd 23:59:59",
+                CultureInfo.InvariantCulture);
+
+            // Set readonly date fields.
+            await fromDateInput.EvaluateAsync(
+                @"(element, value) => {
+                    element.value = value;
+                    element.dispatchEvent(
+                        new Event('input', { bubbles: true })
+                    );
+                    element.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+                }",
+                fromDate);
+
+            await toDateInput.EvaluateAsync(
+                @"(element, value) => {
+                    element.value = value;
+                    element.dispatchEvent(
+                        new Event('input', { bubbles: true })
+                    );
+                    element.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+                }",
+                toDate);
+
+            // Verify the date values before searching.
+            var actualFromDate =
+                await fromDateInput.InputValueAsync();
+
+            var actualToDate =
+                await toDateInput.InputValueAsync();
+
+            if (actualFromDate != fromDate ||
+                actualToDate != toDate)
+            {
+                throw new InvalidOperationException(
+                    $"Date verification failed for {date:dd-MM-yyyy}. " +
+                    $"From: {actualFromDate}, To: {actualToDate}");
+            }
+
+            // Execute the daily search.
+            await searchButton.ClickAsync();
+
+            // Allow iConnect to finish processing.
+            await page.WaitForTimeoutAsync(10000);
+
+            // Read the result summary from the main frame.
+            var bodyText = await mainFrame.Locator("body")
+                .InnerTextAsync();
+
+            var match = Regex.Match(
+                bodyText,
+                @"Total:\s*([\d,]+)\s*record\(s\)",
+                RegexOptions.IgnoreCase);
+
+            if (!match.Success)
+            {
+                throw new InvalidOperationException(
+                    $"Could not extract iConnect record count " +
+                    $"for {date:dd-MM-yyyy}. " +
+                    "Expected 'Total: X record(s)' summary was not found.");
+            }
+
+            var countText = match.Groups[1].Value
+                .Replace(",", "");
+
+            if (!int.TryParse(
+                countText,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out var count))
+            {
+                throw new InvalidOperationException(
+                    $"Invalid iConnect record count: {countText}");
+            }
+
+            results.AppendLine(
+                $"iConnect | {date:dd-MM-yyyy} | {count} record(s)");
+        }
+
+        return results.ToString();
     }
 }
