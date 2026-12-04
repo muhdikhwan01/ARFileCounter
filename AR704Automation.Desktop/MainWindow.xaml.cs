@@ -41,6 +41,7 @@ public partial class MainWindow : Window
 
             AddLog("iPayment page opened. Please sign in manually.");
 
+            OpenIPaymentButton.IsEnabled = true;
             OpenIConnectButton.IsEnabled = true;
             CloseBrowserButton.IsEnabled = true;
             InspectPagesButton.IsEnabled = true;
@@ -72,6 +73,7 @@ public partial class MainWindow : Window
 
             AddLog("iConnect page opened.");
 
+            OpenIPaymentButton.IsEnabled = true;
             OpenIConnectButton.IsEnabled = true;
             CloseBrowserButton.IsEnabled = true;
             SearchTransactionsButton.IsEnabled = true;
@@ -383,7 +385,7 @@ public partial class MainWindow : Window
 
         AddLog("Edge automation session closed.");
 
-        OpenIConnectButton.IsEnabled = false;
+        OpenIConnectButton.IsEnabled = true;
         CloseBrowserButton.IsEnabled = false;
         InspectPagesButton.IsEnabled = false;
         SearchTransactionsButton.IsEnabled = false;

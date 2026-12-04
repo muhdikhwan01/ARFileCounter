@@ -62,7 +62,7 @@
                                 BorderThickness="0" Click="OpenIPaymentButton_Click"/>
                         <Button x:Name="OpenIConnectButton" Content="2. Open iConnect" Padding="14,9"
                                 Margin="0,0,10,8" Background="#245A83" Foreground="White"
-                                BorderThickness="0" Click="OpenIConnectButton_Click" IsEnabled="False"/>
+                                BorderThickness="0" Click="OpenIConnectButton_Click" IsEnabled="True"/>
                         <Button x:Name="CloseBrowserButton" Content="Close browser" Padding="14,9"
                                 Margin="0,0,10,8" Click="CloseBrowserButton_Click" IsEnabled="False"/>
                         <Button x:Name="InspectPagesButton" Content="Inspect system pages" Padding="14,9"
