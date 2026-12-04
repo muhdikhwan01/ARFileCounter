@@ -8,10 +8,10 @@ namespace AR704Automation.Desktop.Services;
 public sealed class IConnectTransactionService
 {
     private const string AgencyId = "900015";
-    private const string ProcessId = "AR704";
 
     public async Task<string> SearchTransactionsAsync(
         IPage page,
+        string processId,
         DateTime startDate,
         DateTime endDate)
     {
@@ -19,6 +19,12 @@ public sealed class IConnectTransactionService
         {
             throw new InvalidOperationException(
                 "iConnect browser page is closed.");
+        }
+
+        if (string.IsNullOrWhiteSpace(processId))
+        {
+            throw new ArgumentException(
+                "Process ID is required.", nameof(processId));
         }
 
         if (startDate.Date > endDate.Date)
@@ -67,9 +73,9 @@ public sealed class IConnectTransactionService
         var searchButton = mainFrame.Locator(
             "input[name='search']");
 
-        // Set fixed search criteria.
+        // Apply the selected search criteria.
         await agencyInput.FillAsync(AgencyId);
-        await processInput.FillAsync(ProcessId);
+        await processInput.FillAsync(processId);
 
         // Set all filters to ALL.
         await typeSelect.SelectOptionAsync("");
@@ -80,7 +86,7 @@ public sealed class IConnectTransactionService
 
         results.AppendLine("iConnect Transaction Search Results");
         results.AppendLine();
-        results.AppendLine($"Process ID: {ProcessId}");
+        results.AppendLine($"Process ID: {processId}");
         results.AppendLine($"Agency ID: {AgencyId}");
         results.AppendLine(
             $"Date range: {startDate:dd-MM-yyyy} - {endDate:dd-MM-yyyy}");
@@ -124,7 +130,7 @@ public sealed class IConnectTransactionService
                 }",
                 toDate);
 
-            // Verify the date values before searching.
+            // Verify date values before searching.
             var actualFromDate =
                 await fromDateInput.InputValueAsync();
 
@@ -139,13 +145,11 @@ public sealed class IConnectTransactionService
                     $"From: {actualFromDate}, To: {actualToDate}");
             }
 
-            // Execute the daily search.
             await searchButton.ClickAsync();
 
             // Allow iConnect to finish processing.
-            await page.WaitForTimeoutAsync(20000); //20 seconds
+            await page.WaitForTimeoutAsync(20000);
 
-            // Read the result summary from the main frame.
             var bodyText = await mainFrame.Locator("body")
                 .InnerTextAsync();
 

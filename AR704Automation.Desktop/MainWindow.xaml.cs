@@ -162,6 +162,19 @@ public partial class MainWindow : Window
                 return;
             }
 
+            var processId = ProcessIdComboBox.SelectedValue?.ToString();
+
+            if (string.IsNullOrWhiteSpace(processId))
+            {
+                MessageBox.Show(
+                    "Please select a Process ID.",
+                    "Missing Process ID",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
             var iconnect = _edgeBrowser.IConnectPage;
 
             if (iconnect == null || iconnect.IsClosed)
@@ -181,18 +194,19 @@ public partial class MainWindow : Window
 
             AddLog("----------------------------------------");
             AddLog("Starting iConnect transaction search.");
-            AddLog($"Process ID: AR704 | Agency ID: 900015");
+            AddLog($"Process ID: {processId} | Agency ID: 900015");
             AddLog($"Date range: {startDate:dd/MM/yyyy} - {endDate:dd/MM/yyyy}");
             AddLog("Type: ALL | Direction: ALL | Status: ALL");
 
             await NavigateToTransactionListingAsync();
 
-            StatusText.Text = "Searching AR704 transactions...";
+            StatusText.Text = $"Searching {processId} transactions in iConnect...";
 
             AddLog("Entering search criteria.");
 
             var result = await _transactionService.SearchTransactionsAsync(
                 iconnect,
+                processId,
                 startDate,
                 endDate);
 
@@ -268,6 +282,19 @@ public partial class MainWindow : Window
                 return;
             }
 
+            var processId = ProcessIdComboBox.SelectedValue?.ToString();
+
+            if (string.IsNullOrWhiteSpace(processId))
+            {
+                MessageBox.Show(
+                    "Please select a Process ID.",
+                    "Missing Process ID",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
             var ipayment = _edgeBrowser.IPaymentPage;
 
             if (ipayment == null || ipayment.IsClosed)
@@ -287,7 +314,7 @@ public partial class MainWindow : Window
 
             AddLog("----------------------------------------");
             AddLog("Starting iPayment transaction search.");
-            AddLog("Process ID: AR704 | Agency ID: 900015");
+            AddLog($"Process ID: {processId} | Agency ID: 900015");
             AddLog(
                 $"Date range: {startDate:dd/MM/yyyy} - " +
                 $"{endDate:dd/MM/yyyy}");
@@ -295,13 +322,14 @@ public partial class MainWindow : Window
             var results =
                 await _ipaymentTransactionService.SearchDateRangeAsync(
                     ipayment,
+                    processId,
                     startDate,
                     endDate);
 
             var outputLines = new List<string>
         {
             "iPayment Transaction Search Results",
-            "Process ID: AR704",
+            $"Process ID: {processId}",
             "Agency ID: 900015",
             $"Date range: {startDate:dd/MM/yyyy} - {endDate:dd/MM/yyyy}",
             ""

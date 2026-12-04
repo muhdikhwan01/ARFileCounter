@@ -8,11 +8,12 @@ namespace AR704Automation.Desktop.Services;
 public sealed class IPaymentTransactionService
 {
     private const string IntegrationUrl =
-        "https://internal-ipayment.anm.gov.my/app/integration-execution?process-code=AR704";
+        "https://internal-ipayment.anm.gov.my/app/integration-execution";
 
     public async Task<IReadOnlyList<(DateTime Date, int Count)>>
         SearchDateRangeAsync(
             IPage page,
+            string processId,
             DateTime startDate,
             DateTime endDate)
     {
@@ -20,12 +21,19 @@ public sealed class IPaymentTransactionService
             throw new InvalidOperationException(
                 "iPayment browser page is closed.");
 
+        if (string.IsNullOrWhiteSpace(processId))
+            throw new ArgumentException(
+                "Process ID is required.", nameof(processId));
+
         if (startDate.Date > endDate.Date)
             throw new ArgumentException(
                 "Start date cannot be later than end date.");
 
-        // Navigate to Integration page with AR704 filter.
-        await page.GotoAsync(IntegrationUrl);
+        // Navigate to Integration page using the selected Process ID.
+        var integrationUrl =
+            $"{IntegrationUrl}?process-code={Uri.EscapeDataString(processId)}";
+
+        await page.GotoAsync(integrationUrl);
 
         var dateInput = page.Locator(
             "input[name='searches[]']").First;
@@ -48,10 +56,7 @@ public sealed class IPaymentTransactionService
                 "dd/MM/yyyy",
                 CultureInfo.InvariantCulture);
 
-            // Apply daily date filter.
             await dateInput.FillAsync(dateValue);
-
-            // Trigger DataTable column search.
             await dateInput.PressAsync("Enter");
 
             // Allow the DataTable search result to update.
@@ -60,7 +65,6 @@ public sealed class IPaymentTransactionService
             var bodyText = await page.Locator("body")
                 .InnerTextAsync();
 
-            // Extract total record count from DataTable summary.
             var match = Regex.Match(
                 bodyText,
                 @"Memaparkan\s+[\d,]+\s+hingga\s+[\d,]+\s+daripada\s+([\d,]+)\s+rekod",
