@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace AR704Automation.Desktop;
+namespace ARFileCounter.Desktop;
 
 public partial class App : Application
 {

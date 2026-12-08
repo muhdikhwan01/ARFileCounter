@@ -1,4 +1,4 @@
-namespace AR704Automation.Desktop.Models;
+namespace ARFileCounter.Desktop.Models;
 
 public enum DailyRunStatus { Pending, Success, Mismatch, Failed }
 

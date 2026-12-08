@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Playwright;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 public sealed class BrowserPageInspector
 {

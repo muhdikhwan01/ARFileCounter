@@ -1,6 +1,6 @@
 using Microsoft.Playwright;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 /// <summary>Counts records for one business date. Implementations must not submit updates.</summary>
 public interface ISystemRecordCounter

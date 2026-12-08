@@ -1,4 +1,4 @@
-# AR704Automation — integrated development baseline
+# ARFileCounter — integrated development baseline
 
 Target: .NET 10 WPF, Microsoft Edge, Playwright, manual login.
 
@@ -24,7 +24,7 @@ Manual login remains the operating mode. No username or password is stored in so
 
 ## Source structure
 
-All additions remain inside `AR704Automation.Desktop` to avoid breaking the existing solution/project references:
+All additions remain inside `ARFileCounter.Desktop` to avoid breaking the existing solution/project references:
 
 - `Services/EdgeBrowserService.cs` — persistent Edge and separate page references.
 - `Services/BrowserPageInspector.cs` — visible control/label inspection.

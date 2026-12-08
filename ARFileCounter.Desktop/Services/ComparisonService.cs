@@ -1,6 +1,6 @@
-using AR704Automation.Desktop.Models;
+using ARFileCounter.Desktop.Models;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 public sealed class ComparisonService
 {

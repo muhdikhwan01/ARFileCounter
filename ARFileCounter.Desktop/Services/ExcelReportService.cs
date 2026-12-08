@@ -1,8 +1,8 @@
 using System.IO;
-using AR704Automation.Desktop.Models;
+using ARFileCounter.Desktop.Models;
 using ClosedXML.Excel;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 public sealed class ExcelReportService
 {

@@ -1,7 +1,7 @@
-using AR704Automation.Desktop.Models;
+using ARFileCounter.Desktop.Models;
 using Microsoft.Playwright;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 /// <summary>Runs inclusive From-To dates as independent daily queries, never as one aggregate range.</summary>
 public sealed class DailyAutomationOrchestrator

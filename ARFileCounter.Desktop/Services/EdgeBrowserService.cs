@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 
-namespace AR704Automation.Desktop.Services;
+namespace ARFileCounter.Desktop.Services;
 
 /// <summary>
 /// Manages one persistent Microsoft Edge context
@@ -120,7 +120,7 @@ public sealed class EdgeBrowserService : IAsyncDisposable
         var profilePath = Path.Combine(
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
-            "AR704Automation",
+            "ARFileCounter",
             "EdgeProfile");
 
         Directory.CreateDirectory(profilePath);

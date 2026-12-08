@@ -9,9 +9,9 @@ Requirements:
 
 ## Open and run
 1. Extract this folder.
-2. Open `AR704Automation.sln` in Visual Studio.
+2. Open `ARFileCounter.sln` in Visual Studio.
 3. Restore NuGet packages.
-4. Set `AR704Automation.Desktop` as the startup project.
+4. Set `ARFileCounter.Desktop` as the startup project.
 5. Build and run.
 
 Or from a Developer PowerShell / terminal:
@@ -19,7 +19,7 @@ Or from a Developer PowerShell / terminal:
 ```powershell
 dotnet restore
 dotnet build
-dotnet run --project .\AR704Automation.Desktop\AR704Automation.Desktop.csproj
+dotnet run --project .\ARFileCounter.Desktop\ARFileCounter.Desktop.csproj
 ```
 
 ## Current scope

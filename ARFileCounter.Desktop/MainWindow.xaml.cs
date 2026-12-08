@@ -1,8 +1,8 @@
 
 using System.Windows;
-using AR704Automation.Desktop.Services;
+using ARFileCounter.Desktop.Services;
 
-namespace AR704Automation.Desktop;
+namespace ARFileCounter.Desktop;
 
 public partial class MainWindow : Window
 {
