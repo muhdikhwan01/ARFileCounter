@@ -1,7 +1,5 @@
 # AR704 Automation (.NET 10 WPF)
 
-## Phase 1: solution and desktop UI
-
 Requirements:
 - Windows 10/11
 - .NET 10 SDK
@@ -29,10 +27,9 @@ dotnet run --project .\ARFileCounter.Desktop\ARFileCounter.Desktop.csproj
 - Execution log and progress display
 - Playwright and ClosedXML package references
 
-## Next phases
-1. Manual login through Microsoft Edge using Playwright persistent browser context.
-2. iPayment AR704 search and record-count extraction.
-3. iConnect Transaction Listing filter and record-count extraction.
-4. Comparison, exception handling, and Excel export.
+## Features
+1. iPayment AR search and record-count extraction.
+2. iConnect Transaction Listing filter and record-count extraction.
+3. Comparison, exception handling, and Excel export.
 
 No credentials are stored in this starter project. The browser automation selectors must be validated against the live internal applications before production use.
