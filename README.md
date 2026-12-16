@@ -1,4 +1,4 @@
-# AR704 Automation (.NET 10 WPF)
+# AR Automation (.NET 10 WPF)
 
 Requirements:
 - Windows 10/11
